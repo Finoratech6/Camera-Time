@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071525">
+<title>FinoraTech ShiftKu | Attendance</title>
+
+<style>
+:root {
+  --bg:#071525;
+  --panel:#102238;
+  --panel2:#142b43;
+  --text:#f3f7fc;
+  --muted:#9aafc4;
+  --accent:#18d6b1;
+  --blue:#299cff;
+  --border:rgba(255,255,255,.09);
+  --danger:#ff667a;
+  --warning:#ffbd59;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(145deg,#06111f,#0d2035);
+  color:var(--text);
+  min-height:100vh;
+}
+.container{max-width:850px;margin:auto;padding:20px}
+header{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:22px
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:45px;height:45px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#18d6b1,#168cff);
+  color:#061525;font-weight:900;font-size:20px
+}
+.brand h1{font-size:19px;margin:0}
+.brand p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.badge{
+  color:var(--accent);border:1px solid #18d6b155;
+  padding:7px 11px;border-radius:20px;font-size:11px
+}
+.card{
+  background:linear-gradient(145deg,var(--panel),#0d1d30);
+  border:1px solid var(--border);
+  border-radius:19px;padding:19px;margin-bottom:16px;
+  box-shadow:0 10px 30px #0002
+}
+.section-title{
+  font-size:14px;font-weight:bold;margin:0 0 15px;
+  display:flex;align-items:center;gap:8px
+}
+.clock{text-align:center;padding:23px 10px}
+.time{
+  font-size:clamp(38px,10vw,58px);
+  font-weight:800;letter-spacing:2px;
+  color:var(--accent)
+}
+.date{color:var(--muted);font-size:13px;margin-top:7px}
+.grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px
+}
+.field{margin-bottom:13px}
+label{
+  display:block;font-size:12px;color:var(--muted);
+  margin-bottom:7px
+}
+input,select{
+  width:100%;padding:13px;border-radius:11px;
+  background:#071525;color:white;
+  border:1px solid var(--border);outline:none;
+  font-size:14px
+}
+input:focus,select:focus{border-color:var(--accent)}
+button{
+  border:0;border-radius:11px;padding:13px 15px;
+  font-weight:bold;cursor:pointer;font-size:13px;
+  transition:.2s
+}
+button:active{transform:scale(.98)}
+.primary{
+  background:linear-gradient(110deg,#18d6b1,#24a7ff);
+  color:#061525
+}
+.secondary{
+  background:#1a3854;color:white;
+  border:1px solid var(--border)
+}
+.danger{background:#482333;color:#ff9aaa}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row button{flex:1}
+.camera-box{
+  position:relative;background:#020810;
+  border-radius:15px;overflow:hidden;
+  min-height:230px;display:grid;place-items:center
+}
+video{
+  width:100%;display:block;
+  max-height:480px;object-fit:cover;
+  transform:scaleX(-1)
+}
+.camera-placeholder{
+  padding:50px 15px;text-align:center;color:var(--muted);
+  font-size:13px
+}
+.camera-placeholder span{font-size:38px;display:block;margin-bottom:12px}
+.status-box{
+  padding:13px;border-radius:12px;
+  background:#071525;border:1px solid var(--border);
+  font-size:12px;color:var(--muted);line-height:1.7;
+  margin-top:12px;overflow-wrap:anywhere
+}
+.status-box strong{color:var(--accent)}
+.status-pill{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  font-size:11px;font-weight:bold;margin-top:7px
+}
+.good{background:#123e37;color:#54e8c2}
+.late{background:#49351b;color:#ffca70}
+.info{background:#15354e;color:#8bcaff}
+.history-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border)
+}
+.history-item:last-child{border:0}
+.history-item img{
+  width:65px;height:65px;object-fit:cover;
+  border-radius:10px;background:#071525
+}
+.history-info{flex:1;min-width:0}
+.history-info b{font-size:13px}
+.history-info p{
+  color:var(--muted);font-size:11px;
+  margin:5px 0;line-height:1.5
+}
+.small-btn{padding:9px 11px;font-size:11px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.note{font-size:11px;color:var(--muted);line-height:1.7}
+footer{text-align:center;padding:20px;color:#71879d;font-size:11px}
+.hidden{display:none!important}
+@media(max-width:520px){
+  .container{padding:13px}
+  .card{padding:15px}
+  .grid{gap:9px}
+  header{align-items:flex-start}
+  .badge{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">F</div>
+    <div>
+      <h1>FinoraTech <span style="color:#18d6b1">ShiftKu</span></h1>
+      <p>Smart Attendance Management</p>
+    </div>
+  </div>
+  <div class="badge">● ATTENDANCE PRO</div>
+</header>
+
+<div class="card clock">
+  <div style="font-size:11px;color:var(--muted);letter-spacing:2px">
+    WAKTU INDONESIA BARAT
+  </div>
+  <div class="time" id="clock">00:00:00</div>
+  <div class="date" id="date">Memuat tanggal...</div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">👤 Identitas Karyawan</h3>
+  <div class="field">
+    <label>Nama karyawan</label>
+    <input id="employee" type="text" placeholder="Masukkan nama karyawan">
+  </div>
+  <div class="field">
+    <label>Jenis absensi</label>
+    <select id="attendanceType">
+      <option value="Masuk">Absen Masuk</option>
+      <option value="Pulang">Absen Pulang</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">⚙️ Pengaturan Jam Kerja</h3>
+  <div class="grid">
+    <div class="field">
+      <label>Jam masuk</label>
+      <input type="time" id="startTime" value="08:00">
+    </div>
+    <div class="field">
+      <label>Jam pulang</label>
+      <input type="time" id="endTime" value="17:00">
+    </div>
+  </div>
+  <button class="secondary" style="width:100%" onclick="saveSettings()">
+    Simpan Pengaturan
+  </button>
+  <p class="note">Pengaturan jam kerja digunakan untuk menentukan status tepat waktu atau terlambat. Jam aktual foto tetap mengikuti perangkat.</p>
+</div>
+
+<div class="card">
+  <h3 class="section-title">📍 Lokasi GPS</h3>
+  <div class="status-box" id="gpsStatus">
+    Lokasi belum diambil. Tekan tombol di bawah untuk mendapatkan GPS.
+  </div>
+  <div class="btn-row" style="margin-top:12px">
+    <button class="secondary" onclick="getGPS()">📍 Ambil Lokasi GPS</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">📸 Kamera Absensi</h3>
+
+  <div class="camera-box">
+    <video id="video" autoplay playsinline class="hidden"></video>
+    <div id="cameraPlaceholder" class="camera-placeholder">
+      <span>📷</span>
+      Kamera belum diaktifkan
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:13px">
+    <button class="secondary" onclick="startCamera()">Aktifkan Kamera</button>
+    <button class="secondary" onclick="stopCamera()">Matikan Kamera</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="primary" style="width:100%" onclick="capturePhoto()">
+      📸 AMBIL FOTO ABSENSI
+    </button>
+  </div>
+
+  <p class="note" style="margin-top:12px">
+    Pastikan kamera dan GPS sudah aktif sebelum mengambil foto.
+    Waktu dan lokasi akan dicetak langsung pada foto.
+  </p>
+</div>
+
+<div class="card hidden" id="resultCard">
+  <h3 class="section-title">✅ Foto Absensi Berhasil</h3>
+  <img id="resultImage" style="width:100%;border-radius:12px">
+  <button class="primary" style="width:100%;margin-top:12px"
+    onclick="downloadCurrent()">
+    ⬇️ SIMPAN FOTO JPG
+  </button>
+</div>
+
+<div class="card">
+  <h3 class="section-title">🗂️ Riwayat Absensi</h3>
+  <div id="history">
+    <div class="empty">Belum ada riwayat absensi.</div>
+  </div>
+  <button class="danger" style="width:100%;margin-top:12px"
+    onclick="clearHistory()">
+    Hapus Semua Riwayat
+  </button>
+</div>
+
+<footer>
+  FINORATECH SHIFTKU © 2026<br>
+  Smart Digital Attendance System
+</footer>
+</div>
+
+<canvas id="canvas" class="hidden"></canvas>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let stream = null;
+let gps = null;
+let currentPhoto = null;
+
+const TIMEZONE = "Asia/Jakarta";
+
+function getNow(){
+  return new Date();
+}
+
+function getTimeParts(date){
+  const parts = new Intl.DateTimeFormat("en-GB",{
+    timeZone:TIMEZONE,
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit",
+    hourCycle:"h23"
+  }).formatToParts(date);
+
+  const result = {};
+  parts.forEach(p=>result[p.type]=p.value);
+  return result;
+}
+
+function getDateString(date){
+  return new Intl.DateTimeFormat("id-ID",{
+    timeZone:TIMEZONE,
+    weekday:"long",
+    day:"2-digit",
+    month:"long",
+    year:"numeric"
+  }).format(date);
+}
+
+function getTimeString(date){
+  const p=getTimeParts(date);
+  return `${p.hour}:${p.minute}:${p.second}`;
+}
+
+function getMinuteValue(date){
+  const p=getTimeParts(date);
+  return Number(p.hour)*60+Number(p.minute);
+}
+
+function updateClock(){
+  const now=getNow();
+  $("clock").textContent=getTimeString(now);
+  $("date").textContent=getDateString(now);
+}
+setInterval(updateClock,1000);
+updateClock();
+
+/* PENGATURAN */
+function saveSettings(){
+  const start=$("startTime").value;
+  const end=$("endTime").value;
+
+  if(!start || !end){
+    alert("Lengkapi jam masuk dan pulang.");
+    return;
+  }
+
+  localStorage.setItem("shiftku_start",start);
+  localStorage.setItem("shiftku_end",end);
+  alert("Pengaturan jam kerja berhasil disimpan.");
+}
+
+function loadSettings(){
+  $("startTime").value=localStorage.getItem("shiftku_start")||"08:00";
+  $("endTime").value=localStorage.getItem("shiftku_end")||"17:00";
+}
+loadSettings();
+
+/* KAMERA */
+async function startCamera(){
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      throw new Error("Browser tidak mendukung kamera atau halaman belum HTTPS.");
+    }
+
+    stopCamera();
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:"user",
+        width:{ideal:1280},
+        height:{ideal:1280}
+      },
+      audio:false
+    });
+
+    $("video").srcObject=stream;
+    $("video").classList.remove("hidden");
+    $("cameraPlaceholder").classList.add("hidden");
+
+    await $("video").play();
+
+  }catch(error){
+    alert("Kamera gagal diaktifkan: "+error.message+
+      "\nPastikan izin kamera diberikan dan website menggunakan HTTPS.");
+  }
+}
+
+function stopCamera(){
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+    stream=null;
+  }
+
+  $("video").srcObject=null;
+  $("video").classList.add("hidden");
+  $("cameraPlaceholder").classList.remove("hidden");
+}
+
+/* GPS */
+function getGPS(){
+  if(!navigator.geolocation){
+    alert("Browser tidak mendukung GPS.");
+    return;
+  }
+
+  $("gpsStatus").innerHTML="⏳ Sedang mencari lokasi GPS...";
+
+  navigator.geolocation.getCurrentPosition(
+    position=>{
+      gps={
+        lat:position.coords.latitude,
+        lon:position.coords.longitude,
+        accuracy:position.coords.accuracy
+      };
+
+      $("gpsStatus").innerHTML=
+        `<strong>✓ Lokasi berhasil ditemukan</strong><br>
+        Latitude: ${gps.lat.toFixed(6)}<br>
+        Longitude: ${gps.lon.toFixed(6)}<br>
+        Akurasi GPS: ±${Math.round(gps.accuracy)} meter<br>
+        <a style="color:#64c9ff" target="_blank"
+        href="https://www.google.com/maps?q=${gps.lat},${gps.lon}">
+        Lihat lokasi di Google Maps ↗</a>`;
+    },
+    error=>{
+      let message="GPS gagal ditemukan.";
+      if(error.code===1)message="Izin lokasi ditolak. Aktifkan izin lokasi browser.";
+      if(error.code===2)message="Lokasi tidak tersedia.";
+      if(error.code===3)message="Waktu pencarian GPS habis. Coba lagi.";
+      $("gpsStatus").textContent=message;
+    },
+    {
+      enableHighAccuracy:true,
+      timeout:20000,
+      maximumAge:0
+    }
+  );
+}
+
+/* STATUS ABSENSI */
+function getAttendanceStatus(type,date){
+  const now=getMinuteValue(date);
+  const start=$("startTime").value;
+  const end=$("endTime").value;
+
+  const startMinute=Number(start.split(":")[0])*60+
+                    Number(start.split(":")[1]);
+
+  const endMinute=Number(end.split(":")[0])*60+
+                  Number(end.split(":")[1]);
+
+  if(type==="Masuk"){
+    if(now<=startMinute){
+      return {text:"TEPAT WAKTU",color:"#18d6b1"};
+    }
+    return {text:"TERLAMBAT",color:"#ffbd59"};
+  }
+
+  return {text:"ABSEN PULANG",color:"#64b9ff"};
+}
+
+/* AMBIL FOTO */
+function capturePhoto(){
+  const video=$("video");
+  const name=$("employee").value.trim();
+  const type=$("attendanceType").value;
+
+  if(!name){
+    alert("Masukkan nama karyawan terlebih dahulu.");
+    return;
+  }
+
+  if(!stream || !video.videoWidth){
+    alert("Aktifkan kamera terlebih dahulu.");
+    return;
+  }
+
+  if(!gps){
+    alert("Ambil lokasi GPS terlebih dahulu.");
+    return;
+  }
+
+  const now=getNow();
+  const time=getTimeString(now);
+  const date=getDateString(now);
+  const status=getAttendanceStatus(type,now);
+
+  const canvas=$("canvas");
+  const ctx=canvas.getContext("2d");
+
+  const width=video.videoWidth;
+  const height=video.videoHeight;
+
+  canvas.width=width;
+  canvas.height=height;
+
+  // Foto dibalik agar hasil sesuai tampilan selfie.
+  ctx.save();
+  ctx.translate(width,0);
+  ctx.scale(-1,1);
+  ctx.drawImage(video,0,0,width,height);
+  ctx.restore();
+
+  // Overlay informasi absensi.
+  const barHeight=Math.max(180,height*0.25);
+  const y=height-barHeight;
+
+  const gradient=ctx.createLinearGradient(0,y,0,height);
+  gradient.addColorStop(0,"rgba(3,15,29,0.65)");
+  gradient.addColorStop(1,"rgba(3,15,29,0.96)");
+
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,y,width,barHeight);
+
+  const pad=width*0.045;
+  const scale=width/900;
+
+  ctx.fillStyle="#18d6b1";
+  ctx.font=`bold ${Math.round(28*scale)}px Arial`;
+  ctx.fillText("FINORATECH SHIFTKU",pad,y+42*scale);
+
+  ctx.fillStyle="#ffffff";
+  ctx.font=`bold ${Math.round(34*scale)}px Arial`;
+  ctx.fillText(name,pad,y+86*scale);
+
+  ctx.font=`${Math.round(23*scale)}px Arial`;
+  ctx.fillStyle="#dce9f5";
+  ctx.fillText(`${type.toUpperCase()}  •  ${date}`,pad,y+122*scale);
+
+  ctx.font=`bold ${Math.round(38*scale)}px Arial`;
+  ctx.fillStyle="#18d6b1";
+  ctx.fillText(time+" WIB",pad,y+168*scale);
+
+  ctx.font=`${Math.round(19*scale)}px Arial`;
+  ctx.fillStyle="#ffffff";
+  ctx.fillText(
+    `GPS: ${gps.lat.toFixed(6)}, ${gps.lon.toFixed(6)}`,
+    pad,y+200*scale
+  );
+
+  ctx.font=`bold ${Math.round(20*scale)}px Arial`;
+  ctx.fillStyle=status.color;
+  ctx.fillText(status.text,pad,y+232*scale);
+
+  ctx.font=`${Math.round(15*scale)}px Arial`;
+  ctx.fillStyle="#b8c9d9";
+  ctx.fillText(
+    `Akurasi GPS ±${Math.round(gps.accuracy)} m`,
+    pad,y+260*scale
+  );
+
+  const image=canvas.toDataURL("image/jpeg",0.92);
+  currentPhoto=image;
+
+  $("resultImage").src=image;
+  $("resultCard").classList.remove("hidden");
+
+  const record={
+    id:Date.now(),
+    name:name,
+    type:type,
+    date:date,
+    time:time,
+    status:status.text,
+    lat:gps.lat,
+    lon:gps.lon,
+    image:image
+  };
+
+  saveRecord(record);
+  renderHistory();
+
+  downloadCurrent();
+
+  $("resultCard").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+/* DOWNLOAD FOTO */
+function downloadCurrent(){
+  if(!currentPhoto)return;
+
+  const a=document.createElement("a");
+  a.href=currentPhoto;
+  a.download=`ShiftKu_${Date.now()}.jpg`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/* RIWAYAT */
+function getHistory(){
+  try{
+    return JSON.parse(localStorage.getItem("shiftku_history")||"[]");
+  }catch(e){
+    return [];
+  }
+}
+
+function saveRecord(record){
+  let history=getHistory();
+
+  // Maksimal 6 foto untuk mengurangi penggunaan penyimpanan browser.
+  history.unshift(record);
+  history=history.slice(0,6);
+
+  try{
+    localStorage.setItem("shiftku_history",JSON.stringify(history));
+  }catch(e){
+    alert("Penyimpanan riwayat penuh. Foto tetap dapat diunduh ke perangkat.");
+  }
+}
+
+function renderHistory(){
+  const history=getHistory();
+
+  if(!history.length){
+    $("history").innerHTML=
+      '<div class="empty">Belum ada riwayat absensi.</div>';
+    return;
+  }
+
+  $("history").innerHTML=history.map(item=>`
+    <div class="history-item">
+      <img src="${item.image}" alt="Foto absensi">
+      <div class="history-info">
+        <b>${escapeHTML(item.name)}</b>
+        <p>${escapeHTML(item.type)} • ${escapeHTML(item.date)}<br>
+        ${escapeHTML(item.time)} WIB • ${escapeHTML(item.status)}</p>
+      </div>
+      <button class="secondary small-btn"
+        onclick="downloadHistory(${item.id})">
+        JPG
+      </button>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function downloadHistory(id){
+  const item=getHistory().find(x=>x.id===id);
+  if(!item)return;
+
+  const a=document.createElement("a");
+  a.href=item.image;
+  a.download=`ShiftKu_${item.name}_${item.id}.jpg`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function clearHistory(){
+  if(confirm("Yakin ingin menghapus semua riwayat absensi?")){
+    localStorage.removeItem("shiftku_history");
+    renderHistory();
+  }
+}
+
+renderHistory();
+</script>
+</body>
+</html>
